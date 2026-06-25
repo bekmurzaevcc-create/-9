@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="ky">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Жеке визитка жана Змейка оюну</title>
+    <style>
+        /* Системный современный шрифт, работающий без интернета */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #f8fafc;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* Карточка с эффектом стекла (Glassmorphism) */
+        .card {
+            background: rgba(30, 41, 59, 0.75);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 440px; /* Немного увеличил ширину, чтобы канвас игры сидел идеально */
+            padding: 35px 30px;
+            text-align: center;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: rgba(99, 102, 241, 0.3);
+            box-shadow: 0 30px 50px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Аватар контейнери */
+        .profile-wrapper {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 20px auto;
+        }
+
+        .profile-img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover; /* Сүрөттү созбой, тегерекке тууралап кыркат */
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            background: #334155;
+        }
+
+        /* Текстдер */
+        .name {
+            font-size: 24px;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 6px;
+        }
+
+        .status {
+            font-size: 14px;
+            color: #94a3b8;
+            margin-bottom: 24px;
+        }
+
+        /* Хобби бөлүмү */
+        .hobbies-section {
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            padding-top: 20px;
+            margin-bottom: 25px;
+        }
+
+        .hobbies-title {
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: #818cf8;
+            margin-bottom: 12px;
+        }
+
+        .hobby-tags {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .tag {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            padding: 12px;
+            border-radius: 12px;
+            font-size: 14px;
+            color: #e2e8f0;
+            text-align: left;
+        }
+
+        .tag-icon {
+            font-size: 18px;
+        }
+
+        /* ИГРОВАЯ СЕКЦИЯ (Интеграция Змейки) */
+        .game-section {
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            padding-top: 20px;
+            margin-bottom: 25px;
+        }
+
+        #ui {
+            font-size: 18px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 5px;
+        }
+
+        #restartBtn {
+            padding: 6px 12px;
+            font-size: 14px;
+            background-color: #4f46e5;
+            color: #fff;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            border-radius: 6px;
+            display: none; /* Изначально скрыта */
+            transition: background 0.2s ease;
+        }
+
+        #restartBtn:hover {
+            background-color: #6366f1;
+        }
+
+        canvas {
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            background-color: #050b14;
+            border-radius: 12px;
+            max-width: 100%;
+            height: auto;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .game-controls {
+            font-size: 12px;
+            color: #64748b;
+            margin-top: 8px;
+        }
+
+        /* Байланыш баскычтары */
+        .contacts-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .btn-contact {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            text-decoration: none;
+            color: #ffffff;
+            background: #6366f1;
+            padding: 14px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            transition: background 0.2s ease;
+        }
+
+        .btn-contact:hover {
+            background: #4f46e5;
+        }
+
+        .btn-contact.secondary {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .btn-contact.secondary:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        
+        <div class="profile-wrapper">
+            <img class="profile-img" src="profile-img.jpeg" alt="Досматов Динислан">
+        </div>
+        
+        <h1 class="name">Досматов Динислан</h1>
+        <p class="status">Жеке визитка баракчасы</p>
+        
+        <div class="hobbies-section">
+            <h3 class="hobbies-title">Хоббилерим</h3>
+            <div class="hobby-tags">
+                <div class="tag">
+                    <span class="tag-icon">🐎</span>
+                    <span>Ат спорту (Конный спорт)</span>
+                </div>
+                <div class="tag">
+                    <span class="tag-icon">🏔️</span>
+                    <span>Тоого чыгуу (Поход в горы)</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="game-section">
+            <h3 class="hobbies-title">Менин мини-оюнум</h3>
+            <div id="ui">
+                <div>Упай (Счет): <span id="score">0</span></div>
+                <button id="restartBtn">Жаңыдан баштоо</button>
+            </div>
+            <canvas id="gameCanvas" width="380" height="300"></canvas>
+            <p class="game-controls">Башкаруу: Клавиатурадагы жебелер (Стрелки)</p>
+        </div>
+        
+        <div class="contacts-wrapper">
+            <a href="tel:+996555064700" class="btn-contact">
+                <span>📞 Чалуу: +996 555 064 700</span>
+            </a>
+            <a href="mailto:dosmatov@gmail.com" class="btn-contact secondary">
+                <span>✉️ Email жазуу</span>
+            </a>
+        </div>
+
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const scoreEl = document.getElementById('score');
+        const restartBtn = document.getElementById('restartBtn');
+
+        const gridSize = 20;
+        const tileCountX = canvas.width / gridSize;
+        const tileCountY = canvas.height / gridSize;
+
+        let snake, direction, food, score, gameActive, gameSpeed;
+        let gameTimeoutId;
+
+        function initGame() {
+            snake = [{x: Math.floor(tileCountX / 2), y: Math.floor(tileCountY / 2)}];
+            direction = {x: 1, y: 0};
+            score = 0;
+            gameActive = true;
+            gameSpeed = 150;
+            
+            scoreEl.innerText = score;
+            restartBtn.style.display = 'none';
+            
+            spawnFood();
+            clearTimeout(gameTimeoutId); 
+            gameLoop();
+        }
+
+        function gameLoop() {
+            if (!gameActive) return;
+
+            update();
+            draw();
+
+            gameTimeoutId = setTimeout(gameLoop, gameSpeed);
+        }
+
+        function update() {
+            const head = {x: snake[0].x + direction.x, y: snake[0].y + direction.y};
+
+            // Проверка столкновения со стенами
+            if (head.x < 0 || head.x >= tileCountX || head.y < 0 || head.y >= tileCountY) {
+                gameOver();
+                return;
+            }
+
+            // Проверка столкновения с хвостом
+            for (let i = 0; i < snake.length; i++) {
+                if (head.x === snake[i].x && head.y === snake[i].y) {
+                    gameOver();
+                    return;
+                }
+            }
+
+            // Проверка еды
+            if (head.x === food.x && head.y === food.y) {
+                score++;
+                scoreEl.innerText = score;
+                gameSpeed -= 5;
+                if (gameSpeed < 60) gameSpeed = 60;
+                spawnFood();
+            } else {
+                snake.pop();
+            }
+
+            snake.unshift(head);
+        }
+
+        function draw() {
+            // Очистка поля (цвет подстроен под общий стиль визитки)
+            ctx.fillStyle = '#050b14';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Рисуем еду (сглаженный красный квадрат)
+            ctx.fillStyle = '#ef4444';
+            ctx.fillRect(food.x * gridSize + 1, food.y * gridSize + 1, gridSize - 2, gridSize - 2);
+
+            // Рисуем змейку (приятный неоновый зеленый)
+            ctx.fillStyle = '#10b981';
+            snake.forEach((segment, index) => {
+                // Голову сделаем чуть светлее
+                if (index === 0) ctx.fillStyle = '#34d399';
+                else ctx.fillStyle = '#10b981';
+                
+                ctx.fillRect(segment.x * gridSize + 1, segment.y * gridSize + 1, gridSize - 2, gridSize - 2);
+            });
+        }
+
+        function spawnFood() {
+            food = {
+                x: Math.floor(Math.random() * tileCountX), 
+                y: Math.floor(Math.random() * tileCountY)
+            };
+
+            for (let i = 0; i < snake.length; i++) {
+                if (food.x === snake[i].x && food.y === snake[i].y) {
+                    spawnFood();
+                    break;
+                }
+            }
+        }
+
+        function gameOver() {
+            gameActive = false;
+            clearTimeout(gameTimeoutId);
+            
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#f8fafc';
+            ctx.font = 'bold 20px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('ОЮН АЯКТАДЫ!', canvas.width / 2, canvas.height / 2);
+
+            restartBtn.style.display = 'block';
+        }
+
+        // Предотвращение прокрутки страницы при нажатии на стрелки
+        window.addEventListener('keydown', e => {
+            if(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+                e.preventDefault();
+            }
+        }, {passive: false});
+
+        document.addEventListener('keydown', e => {
+            if (!gameActive) return;
+
+            switch (e.key) {
+                case 'ArrowUp':
+                    if (direction.y !== 1) direction = {x: 0, y: -1};
+                    break;
+                case 'ArrowDown':
+                    if (direction.y !== -1) direction = {x: 0, y: 1};
+                    break;
+                case 'ArrowLeft':
+                    if (direction.x !== 1) direction = {x: -1, y: 0};
+                    break;
+                case 'ArrowRight':
+                    if (direction.x !== -1) direction = {x: 1, y: 0};
+                    break;
+            }
+        });
+
+        restartBtn.addEventListener('click', initGame);
+
+        // Первый автоматический запуск игры
+        initGame();
+    </script>
+</body>
+</html>
